@@ -1,6 +1,7 @@
 /** @file
  * Speeduino Initialisation (called at Arduino setup()).
  */
+
 #include "globals.h"
 #include "init.h"
 #include "storage.h"
@@ -94,14 +95,19 @@ void construct2dTables(void) {
  * - Read CLT and TPS sensors to have cranking pulsewidths computed correctly
  * - Mark Initialisation completed (this flag-marking is used in code to prevent after-init changes)
  */
+
+
+// Timer hardware 
+
 void initialiseAll(void)
 {   
     currentStatus.fpPrimed = false;
     currentStatus.injPrimed = false;
-
+  
     pinMode(LED_BUILTIN, OUTPUT);
     digitalWrite(LED_BUILTIN, LOW);
 
+  
     #if defined(CORE_STM32)
     configPage9.intcan_available = 1;   // device has internal canbus
     //STM32 can not currently enabled
@@ -168,6 +174,7 @@ void initialiseAll(void)
     #else
     teensy41_customSerialBegin();
 #endif
+
     pPrimarySerial = &Serial; //Default to standard Serial interface
     BIT_SET(currentStatus.status4, BIT_STATUS4_ALLOW_LEGACY_COMMS); //Flag legacy comms as being allowed on startup
     BIT_SET(currentStatus.status5, BIT_STATUS5_ALLOW_TS_ON_SECONDARY_COMMS); //Allow TunerStudio protocol on startup
@@ -1338,7 +1345,7 @@ void setPinMapping(byte boardID)
       pinStepperEnable = 26; //Enable pin for DRV8825
       pinFan = A13; //Pin for the fan output
       pinLaunch = 51; //Can be overwritten below
-      pinFlex = 2; // Flex sensor (Must be external interrupt enabled)
+      pinFlex = 2; // Flex sensor (Must be external interrupt enableCd)
       pinResetControl = 50; //Reset control output
       pinBaro = A5;
       pinVSS = 20;
@@ -1558,11 +1565,7 @@ void setPinMapping(byte boardID)
         /* = PE15; */ //
 
       #elif defined(CORE_STM32)
-        //https://github.com/stm32duino/Arduino_Core_STM32/blob/master/variants/Generic_F411Cx/variant.h#L28
-        //pins PA12, PA11 are used for USB or CAN couldn't be used for GPIO
-        //pins PB12, PB13, PB14 and PB15 are used to SPI FLASH
-        //PB2 can't be used as input because it's the BOOT pin
-        pinInjector1 = PB7; //Output pin injector 1 is on
+                pinInjector1 = PB7; //Output pin injector 1 is on
         pinInjector2 = PB6; //Output pin injector 2 is on
         pinInjector3 = PB5; //Output pin injector 3 is on
         pinInjector4 = PB4; //Output pin injector 4 is on
@@ -1570,24 +1573,24 @@ void setPinMapping(byte boardID)
         pinCoil2 = PB8; //Pin for coil 2
         pinCoil3 = PB3; //Pin for coil 3
         pinCoil4 = PA15; //Pin for coil 4
-        pinTPS = A2;//TPS input pin
-        pinMAP = A3; //MAP sensor pin
-        pinIAT = A0; //IAT sensor pin
-        pinCLT = A1; //CLS sensor pin
-        pinO2 = A8; //O2 Sensor pin
-        pinBat = A4; //Battery reference voltage pin
+        pinTPS = PA2;//TPS input pin
+        pinMAP = PA3; //MAP sensor pin
+        pinIAT = PA4; //IAT sensor pin
+        pinCLT = PA5; //CLS sensor pin
+        pinO2 = PA6; //O2 Sensor pin
+        pinBat = PA7; //Battery reference voltage pin
         pinBaro = pinMAP;
-        pinTachOut = PB1; //Tacho output pin  (Goes to ULN2803)
-        pinIdle1 = PB2; //Single wire idle control
-        pinIdle2 = PB10; //2 wire idle control
-        pinBoost = PA6; //Boost control
-        pinStepperDir = PB10; //Direction pin  for DRV8825 driver
-        pinStepperStep = PB2; //Step pin for DRV8825 driver
-        pinFuelPump = PA8; //Fuel pump output
-        pinFan = PA5; //Pin for the fan output (Goes to ULN2803)
+       // pinTachOut = PB1; //Tacho output pin  (Goes to ULN2803)
+       // pinIdle1 = PB2; //Single wire idle control
+        //pinIdle2 = PB10; //2 wire idle control
+       // pinBoost = PA6; //Boost control
+       // pinStepperDir = PB10; //Direction pin  for DRV8825 driver
+      //  pinStepperStep = PB2; //Step pin for DRV8825 driver
+        pinFuelPump = PB1; //Fuel pump output
+        pinFan = PB10; //Pin for the fan output (Goes to ULN2803)
         //external interrupt enabled pins
-        pinFlex = PC14; // Flex sensor (Must be external interrupt enabled)
-        pinTrigger = PC13; //The CAS pin also led pin so bad idea
+       // pinFlex = PC14; // Flex sensor (Must be external interrupt enabled)
+        pinTrigger = PC14; //The CAS pin also led pin so bad idea
         pinTrigger2 = PC15; //The Cam Sensor pin
       #endif
       break;
@@ -2065,7 +2068,67 @@ void setPinMapping(byte boardID)
       break;
 
     case 42:
-      //Pin mappings for all BlitzboxBL49sp variants
+         pinInjector1 = PB5; //Output pin injector 1 is on
+        pinInjector2 = PB6; //Output pin injector 2 is on
+        pinInjector3 = PB7; //Output pin injector 3 is on
+        pinInjector4 = PB8; //Output pin injector 4 is on
+        pinCoil1 = PB1; //Pin for coil 1
+        pinCoil2 = PB2; //Pin for coil 2
+        pinCoil3 = PB3; //Pin for coil 3
+        pinCoil4 = PB4; //Pin for coil 4
+        pinTPS = PA2;//TPS input pin
+        pinMAP = PA3; //MAP sensor pin
+        pinIAT = PA4; //IAT sensor pin
+        pinCLT = PA5; //CLS sensor pin
+        pinO2 = PA6; //O2 Sensor pin
+        pinBat = PA7; //Battery reference voltage pin
+        pinBaro = pinMAP;
+        pinLaunch = PA1; //Can be overwritten below
+       // pinTachOut = PB1; //Tacho output pin  (Goes to ULN2803)
+       // pinIdle1 = PB2; //Single wire idle control
+        //pinIdle2 = PB10; //2 wire idle control
+       // pinBoost = PA6; //Boost control
+       // pinStepperDir = PB10; //Direction pin  for DRV8825 driver
+      //  pinStepperStep = PB2; //Step pin for DRV8825 driver
+        pinFuelPump = PA15; //Fuel pump output
+        pinFan = PB10; //Pin for the fan output (Goes to ULN2803)
+        //external interrupt enabled pins
+       // pinFlex = PC14; // Flex sensor (Must be external interrupt enabled)
+        pinTrigger = PC14; //The CAS pin also led pin so bad idea
+        pinTrigger2 = PC15; //The Cam Sensor pin
+
+        
+      /*pinInjector1 = PB9; //Output pin injector 1 is on
+        pinInjector2 = PB6; //Output pin injector 2 is on PB6
+        pinInjector3 = 222; //Output pin injector 3 is on PB5
+        pinInjector4 = 222; //Output pin injector 4 is on PB4
+        pinCoil1 = PB8; //Pin for coil 1 PB9
+        pinCoil2 = 222; //Pin for coil 2 PB8
+        pinCoil3 = 222; //Pin for coil 3 PB3
+        pinCoil4 = 222; //Pin for coil 4 PA15
+        pinFuelPump = PB7; //Fuel pump output
+        pinTPS = PA2;//TPS input pin
+        pinMAP = PA3; //MAP sensor pin
+        pinIAT = PA0; //IAT sensor pin
+        pinCLT = PA1; //OIL TEMP sensor pin
+        pinO2 = PA8; //O2 Sensor pin
+        pinBat = PA4; //Battery reference voltage pin
+        pinBaro = pinMAP;
+        pinTachOut = PB1; //Tacho output pin  (Goes to ULN2803)
+         pinIdle1 = PB2; //Single wire idle control
+        pinIdle2 = PB10; //2 wire idle control
+        pinBoost = PA6; //Boost control
+        pinStepperDir = PB10; //Direction pin  for DRV8825 driver
+        pinStepperStep = PB2; //Step pin for DRV8825 driver
+        pinFan = PA5; //Pin for the fan output (Goes to ULN2803)
+        pinLaunch=PB3;
+        pinVSS = PB5;
+        //external interrupt enabled pins
+        //pinFlex = 255; // Flex sensor (Must be external interrupt enabled)
+        pinTrigger = PC14; //The CAS pin also led pin so bad idea
+        pinTrigger2 = PC15; //The Cam Sensor pin*/
+        //pinSpareLOut1=PB5;
+      /*Pin mappings for all BlitzboxBL49sp variants
       pinInjector1 = 6; //Output pin injector 1
       pinInjector2 = 7; //Output pin injector 2
       pinInjector3 = 8; //Output pin injector 3
@@ -2098,7 +2161,7 @@ void setPinMapping(byte boardID)
       pinSpareLOut3 = 17; //low current output spare3 PLACEHOLDER value for now
       pinSpareLOut4 = 21; //low current output spare4 PLACEHOLDER value for now
       pinFan = 12; //Pin for the fan output
-      pinResetControl = 46; //Reset control output PLACEHOLDER value for now
+      pinResetControl = 46; //Reset control output PLACEHOLDER value for now*/
     break;
     
     case 45:
@@ -2824,6 +2887,7 @@ void setPinMapping(byte boardID)
   pinMode(pinBoost, OUTPUT);
   pinMode(pinVVT_1, OUTPUT);
   pinMode(pinVVT_2, OUTPUT);
+
   if(configPage4.ignBypassEnabled > 0) { pinMode(pinIgnBypass, OUTPUT); }
 
   //This is a legacy mode option to revert the MAP reading behaviour to match what was in place prior to the 201905 firmware

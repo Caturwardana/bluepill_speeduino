@@ -257,7 +257,8 @@ SPI_EEPROM_Class::SPI_EEPROM_Class(EEPROM_Emulation_Config EmulationConfig, Flas
 byte SPI_EEPROM_Class::read(uint16_t addressEEPROM){
     //Check if emulated EEPROM is available if not yet start it first.
     if(!_EmulatedEEPROMAvailable){ 
-      SPISettings settings(22500000, MSBFIRST, SPI_MODE0); //22.5Mhz is highest it could get with this. But should be ~45Mhz :-(. 
+      SPISettings settings(45000000, MSBFIRST, SPI_MODE0); //22.5Mhz is highest it could get with this. But should be ~45Mhz :-(. 
+      //22500000
       _configSPI.SPIport.beginTransaction(settings);
       begin(_configSPI.SPIport, _configSPI.pinChipSelect);
     }
@@ -265,7 +266,7 @@ byte SPI_EEPROM_Class::read(uint16_t addressEEPROM){
     return FLASH_EEPROM_BaseClass::read(addressEEPROM);
 }
 
-int8_t SPI_EEPROM_Class::begin(SPIClass &_spi, uint8_t pinSPIFlash_CS=6){
+int8_t SPI_EEPROM_Class::begin(SPIClass &_spi, uint8_t pinSPIFlash_CS=PB12){
     pinMode(pinSPIFlash_CS, OUTPUT);
     bool flashavailable;
     flashavailable = winbondSPIFlash.begin(winbondFlashClass::partNumber::autoDetect, _spi, pinSPIFlash_CS);
@@ -293,82 +294,46 @@ int8_t SPI_EEPROM_Class::eraseFlashSector(uint32_t address, uint32_t length){
 
 #endif
 
-//THIS IS NOT WORKING! FOR STM32F103 YOU CAN ONLY WRITE IN JUST ERASED HALFWORDS(UINT16_T). THE PHILOSOPHY IS FLAWWED THERE.
-//#if defined(STM32F103xB)
-
-// InternalSTM32F1_EEPROM_Class::InternalSTM32F1_EEPROM_Class(EEPROM_Emulation_Config config):FLASH_EEPROM_BaseClass(config)
-// {
-  
-// }
-
-// byte InternalSTM32F1_EEPROM_Class::read(uint16_t addressEEPROM){  
-//   if(!_EmulatedEEPROMAvailable){
-//       FLASH_EEPROM_BaseClass::initialize(true);
-//   }
-//   return FLASH_EEPROM_BaseClass::read(addressEEPROM);
-// }
-
-// int8_t InternalSTM32F1_EEPROM_Class::readFlashBytes(uint32_t address, byte *buf, uint32_t length){
-//   memcpy(buf, (uint8_t *)(_config.EEPROM_Flash_BaseAddress + address), length);
-//   return 0;
-// }
-
-// int8_t InternalSTM32F1_EEPROM_Class::writeFlashBytes(uint32_t flashAddress, byte *buf, uint32_t length){
-//  {
-//   uint32_t translatedAddress = flashAddress+_config.EEPROM_Flash_BaseAddress;
-//   uint32_t data = 0;
-//   uint32_t countaddress = translatedAddress; 
-//   HAL_FLASH_Unlock();
-//   while (countaddress < translatedAddress + length) {
-//       memcpy(&data, buf, sizeof(uint32_t));
-//       if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_WORD, countaddress, data) == HAL_OK) {
-//         countaddress += 4;
-//         offset += 4;
-//       } else {
-//         countaddress = translatedAddress + length + 1;
-//       }
-//     }
-//   }
-//   HAL_FLASH_Lock();
-//   return 0;
-// }
-
-// int8_t InternalSTM32F1_EEPROM_Class::eraseFlashSector(uint32_t address, uint32_t length){
-//   FLASH_EraseInitTypeDef EraseInitStruct;
-//   uint32_t pageError = 0;
-//   uint32_t realAddress = _config.EEPROM_Flash_BaseAddress+address;
-//   bool EraseSucceed=false;
-
-//   /* ERASING page */
-//   EraseInitStruct.TypeErase = FLASH_TYPEERASE_PAGES;
-//   EraseInitStruct.Banks = 1;
-//   EraseInitStruct.PageAddress = realAddress;
-//   EraseInitStruct.NbPages = 1;
-
-//   HAL_FLASH_Unlock();
-//   if (HAL_FLASHEx_Erase(&EraseInitStruct, &pageError) == HAL_OK){EraseSucceed=true;}
-//   HAL_FLASH_Lock();
-//   return EraseSucceed;
-// }
-//#endif
 
 #if defined(STM32F4)
 
 //Look in the datasheet for more information about flash sectors and sizes
 //This is the correct sector allocation for the STM32F407 all types
-#define ADDR_FLASH_SECTOR_0     ((uint32_t)0x08000000) /* Base address of Sector 0, 16 Kbytes */
-#define ADDR_FLASH_SECTOR_1     ((uint32_t)0x08004000) /* Base address of Sector 1, 16 Kbytes */
-#define ADDR_FLASH_SECTOR_2     ((uint32_t)0x08008000) /* Base address of Sector 2, 16 Kbytes */
-#define ADDR_FLASH_SECTOR_3     ((uint32_t)0x0800C000) /* Base address of Sector 3, 16 Kbytes */
-#define ADDR_FLASH_SECTOR_4     ((uint32_t)0x08010000) /* Base address of Sector 4, 64 Kbytes */
-#define ADDR_FLASH_SECTOR_5     ((uint32_t)0x08020000) /* Base address of Sector 5, 128 Kbytes */
-#define ADDR_FLASH_SECTOR_6     ((uint32_t)0x08040000) /* Base address of Sector 6, 128 Kbytes */
-#define ADDR_FLASH_SECTOR_7     ((uint32_t)0x08060000) /* Base address of Sector 7, 128 Kbytes */
-#define ADDR_FLASH_SECTOR_8     ((uint32_t)0x08080000) /* Base address of Sector 8, 128 Kbytes */
-#define ADDR_FLASH_SECTOR_9     ((uint32_t)0x080A0000) /* Base address of Sector 9, 128 Kbytes */
-#define ADDR_FLASH_SECTOR_10    ((uint32_t)0x080C0000) /* Base address of Sector 10, 128 Kbytes */
-#define ADDR_FLASH_SECTOR_11    ((uint32_t)0x080E0000) /* Base address of Sector 11, 128 Kbytes */
-#define FLASH_END_ADDRESS       ((uint32_t)0x08100000) /* END address of Sector 11, 128 Kbytes */
+
+//#define ADDR_FLASH_SECTOR_0     ((uint32_t)0x08000000) /* Base address of Sector 0, 16 Kbytes */
+//#define ADDR_FLASH_SECTOR_1     ((uint32_t)0x08004000) /* Base address of Sector 1, 16 Kbytes */
+//#define ADDR_FLASH_SECTOR_2     ((uint32_t)0x08008000) /* Base address of Sector 2, 16 Kbytes */
+//#define ADDR_FLASH_SECTOR_3     ((uint32_t)0x0800C000) /* Base address of Sector 3, 16 Kbytes */
+//#define ADDR_FLASH_SECTOR_4     ((uint32_t)0x08010000) /* Base address of Sector 4, 64 Kbytes */
+//#define ADDR_FLASH_SECTOR_5     ((uint32_t)0x08020000) /* Base address of Sector 5, 128 Kbytes */
+//#define ADDR_FLASH_SECTOR_6     ((uint32_t)0x08040000) /* Base address of Sector 6, 128 Kbytes */
+//#define ADDR_FLASH_SECTOR_7     ((uint32_t)0x08060000) /* Base address of Sector 7, 128 Kbytes */
+//#define ADDR_FLASH_SECTOR_8     ((uint32_t)0x08080000) /* Base address of Sector 8, 128 Kbytes */
+//#define ADDR_FLASH_SECTOR_9     ((uint32_t)0x080A0000) /* Base address of Sector 9, 128 Kbytes */
+//#define ADDR_FLASH_SECTOR_10    ((uint32_t)0x080C0000) /* Base address of Sector 10, 128 Kbytes */
+//#define ADDR_FLASH_SECTOR_11    ((uint32_t)0x080E0000) /* Base address of Sector 11, 128 Kbytes */
+//#define FLASH_END_ADDRESS       ((uint32_t)0x08100000) /* END address of Sector 11, 128 Kbytes */
+
+
+//f4011
+#define ADDR_FLASH_SECTOR_0     ((uint32_t)0x08000000) 
+#define ADDR_FLASH_SECTOR_1     ((uint32_t)0x08004000) 
+#define ADDR_FLASH_SECTOR_2     ((uint32_t)0x08008000) 
+#define ADDR_FLASH_SECTOR_3     ((uint32_t)0x0800C000) 
+#define ADDR_FLASH_SECTOR_4     ((uint32_t)0x08010000) 
+#define ADDR_FLASH_SECTOR_5      ((uint32_t)0x08020000)
+#define ADDR_FLASH_SECTOR_6     ((uint32_t)0x08040000) 
+#define FLASH_END_ADDRESS       ((uint32_t)0x08060000)
+
+
+//f401rct
+/*#define ADDR_FLASH_SECTOR_0     ((uint32_t)0x08000000) 
+#define ADDR_FLASH_SECTOR_1     ((uint32_t)0x08004000) 
+#define ADDR_FLASH_SECTOR_2     ((uint32_t)0x08008000) 
+#define ADDR_FLASH_SECTOR_3     ((uint32_t)0x0800C000)
+#define ADDR_FLASH_SECTOR_4     ((uint32_t)0x08010000) 
+#define FLASH_END_ADDRESS      ((uint32_t)0x08020000)*/
+
 
 
 InternalSTM32F4_EEPROM_Class::InternalSTM32F4_EEPROM_Class(EEPROM_Emulation_Config config) : FLASH_EEPROM_BaseClass(config)
@@ -434,12 +399,12 @@ int8_t InternalSTM32F4_EEPROM_Class::eraseFlashSector(uint32_t address, uint32_t
   if((realAddress < ADDR_FLASH_SECTOR_4) && (realAddress >= ADDR_FLASH_SECTOR_3)){_Sector = 3;}
   if((realAddress < ADDR_FLASH_SECTOR_5) && (realAddress >= ADDR_FLASH_SECTOR_4)){_Sector = 4;}
   if((realAddress < ADDR_FLASH_SECTOR_6) && (realAddress >= ADDR_FLASH_SECTOR_5)){_Sector = 5;}
-  if((realAddress < ADDR_FLASH_SECTOR_7) && (realAddress >= ADDR_FLASH_SECTOR_6)){_Sector = 6;}
-  if((realAddress < ADDR_FLASH_SECTOR_8) && (realAddress >= ADDR_FLASH_SECTOR_7)){_Sector = 7;}
-  if((realAddress < ADDR_FLASH_SECTOR_9) && (realAddress >= ADDR_FLASH_SECTOR_8)){_Sector = 8;}
-  if((realAddress < ADDR_FLASH_SECTOR_10) && (realAddress >= ADDR_FLASH_SECTOR_9)){_Sector = 9;}
-  if((realAddress < ADDR_FLASH_SECTOR_11) && (realAddress >= ADDR_FLASH_SECTOR_10)){_Sector = 10;}
-  if((realAddress < FLASH_END_ADDRESS) && (realAddress >= ADDR_FLASH_SECTOR_11)){_Sector = 11;}
+  //if((realAddress < ADDR_FLASH_SECTOR_7) && (realAddress >= ADDR_FLASH_SECTOR_6)){_Sector = 6;}
+ // if((realAddress < ADDR_FLASH_SECTOR_8) && (realAddress >= ADDR_FLASH_SECTOR_7)){_Sector = 7;}
+ // if((realAddress < ADDR_FLASH_SECTOR_9) && (realAddress >= ADDR_FLASH_SECTOR_8)){_Sector = 8;}
+ // if((realAddress < ADDR_FLASH_SECTOR_10) && (realAddress >= ADDR_FLASH_SECTOR_9)){_Sector = 9;}
+ // if((realAddress < ADDR_FLASH_SECTOR_11) && (realAddress >= ADDR_FLASH_SECTOR_10)){_Sector = 10;}
+  if((realAddress < FLASH_END_ADDRESS) && (realAddress >= ADDR_FLASH_SECTOR_6)){_Sector = 6;}
 
 
   EraseInitStruct.TypeErase = FLASH_TYPEERASE_SECTORS;

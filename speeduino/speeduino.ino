@@ -214,7 +214,9 @@ void __attribute__((always_inline)) loop(void)
     if(BIT_CHECK(LOOP_TIMER, BIT_TIMER_50HZ)) //50 hertz
     {
       BIT_CLEAR(TIMER_mask, BIT_TIMER_50HZ);
-
+      #if TPS_READ_FREQUENCY == 30
+        readTPS();
+      #endif
       #if defined(NATIVE_CAN_AVAILABLE)
       sendCANBroadcast(50);
       #endif
@@ -229,9 +231,7 @@ void __attribute__((always_inline)) loop(void)
       vvtControl();
       //Water methanol injection
       wmiControl();
-      #if TPS_READ_FREQUENCY == 30
-        readTPS();
-      #endif
+
       if (configPage2.canWBO == 0)
       {
         readO2();

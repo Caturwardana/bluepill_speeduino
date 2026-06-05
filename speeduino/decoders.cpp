@@ -419,7 +419,7 @@ static void setFilter(unsigned long curGap)
   else if(configPage4.triggerFilter == 2) { triggerFilterTime = curGap >> 1; } //Medium filter level is 50% of previous gap
   else if (configPage4.triggerFilter == 3) { triggerFilterTime = (curGap * 3) >> 2; } //Aggressive filter level is 75% of previous gap
   else { triggerFilterTime = 0; } //trigger filter is turned off.
-  */
+  
 
   switch(configPage4.triggerFilter)
   {
@@ -440,7 +440,30 @@ static void setFilter(unsigned long curGap)
       break;
   }
 }
+*/
+switch(configPage4.triggerFilter)
+{
+  case TRIGGER_FILTER_OFF: 
+    triggerFilterTime = 0;
+    break;
 
+  case TRIGGER_FILTER_LITE: 
+    triggerFilterTime = curGap >> 1;        // 0.5x (naik dari 0.25)
+    break;
+
+  case TRIGGER_FILTER_MEDIUM: 
+    triggerFilterTime = (curGap * 3) >> 2;  // 0.75x (tapi ini sudah batas atas ⚠️)
+    break;
+
+  case TRIGGER_FILTER_AGGRESSIVE: 
+    triggerFilterTime = (curGap * 2) >> 1;  // = curGap (❌ terlalu tinggi)
+    break;
+
+  default:
+    triggerFilterTime = 0;
+    break;
+}
+}
 /**
 This is a special case of RPM measure that is based on the time between the last 2 teeth rather than the time of the last full revolution.
 This gives much more volatile reading, but is quite useful during cranking, particularly on low resolution patterns.
